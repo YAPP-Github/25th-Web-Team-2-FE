@@ -1,7 +1,7 @@
 import { Fragment, PropsWithChildren, RefObject, useEffect } from 'react';
 
 interface IntersectionObserverScrollProps {
-  observerRef: RefObject<HTMLDivElement>;
+  observerRef: RefObject<HTMLDivElement | null>;
   fetchNextPage: () => void;
   threshold?: number;
   enabled?: boolean;

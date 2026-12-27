@@ -6,12 +6,13 @@ import { getPostMetadata } from './server/getPostMetadata';
 
 interface PostLayoutProps {
   children: React.ReactNode;
-  params: { postId: string };
+  params: Promise<{ postId: string }>;
 }
 
 // desktop·mobile 공통 상위 레이아웃: 공고의 검색 메타데이터와 구조화 데이터를 한 곳에서 관리합니다.
 export async function generateMetadata({ params }: Pick<PostLayoutProps, 'params'>) {
-  return getPostMetadata(params.postId);
+  const { postId } = await params;
+  return getPostMetadata(postId);
 }
 
 async function loadPostJsonLd(postId: string) {
@@ -25,7 +26,8 @@ async function loadPostJsonLd(postId: string) {
 }
 
 export default async function PostLayout({ children, params }: PostLayoutProps) {
-  const jsonLd = await loadPostJsonLd(params.postId);
+  const { postId } = await params;
+  const jsonLd = await loadPostJsonLd(postId);
 
   return (
     <>

@@ -53,6 +53,7 @@ async function fetchExperimentPostUncached(postId: string): Promise<FetchResult>
     }),
     fetchClient.get<UseApplyMethodQueryResponse>(API_URL.applyMethod(postId), {
       requireAuth: false,
+      cache: 'force-cache',
       next: { tags: [REVALIDATE_TAGS.method(postId)] },
     }),
   ]);
