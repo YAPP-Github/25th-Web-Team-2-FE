@@ -14,6 +14,7 @@ export interface RequestProps {
   body?: Record<string, any>;
   headers?: Record<string, string>;
   next?: { revalidate?: number; tags?: string[] };
+  cache?: RequestCache;
   isRetry?: boolean;
   requireAuth?: boolean;
 }
@@ -47,7 +48,7 @@ export const createBaseFetchClient = (options: BaseFetchClientOptions = {}) => {
           ...config,
           headers: { ...onRequestConfig?.headers, ...config.headers },
         };
-        const { method, body, next, headers, requireAuth = true } = parsedConfig;
+        const { method, body, next, cache, headers, requireAuth = true } = parsedConfig;
 
         // NOTE: 불필요한 preflight 요청 방지를 위한 Authorization 헤더 제거
         if (!requireAuth && 'Authorization' in headers) {
@@ -59,6 +60,7 @@ export const createBaseFetchClient = (options: BaseFetchClientOptions = {}) => {
           body: body && JSON.stringify(body),
           headers,
           ...(next && { next }),
+          ...(cache && { cache }),
         });
 
         if (response.status === 204) {

@@ -49,6 +49,8 @@ export const fetchExperimentPosts = async ({ searchParams }: FetchExperimentPost
     API_URL.postList(queryString),
     {
       requireAuth: false,
+      // NOTE: Next 15부터 fetch 기본값이 no-store라 revalidateTag 기반 캐시를 유지하려면 명시해야 한다.
+      cache: 'force-cache',
       next: { tags: ['experiment-posts'] },
     },
   );
