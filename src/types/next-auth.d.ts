@@ -33,6 +33,7 @@ declare module 'next-auth/jwt' {
     exp: number;
     jti: string;
     isTempUser?: boolean;
+    absoluteExpiresAt?: number;
     oauthEmail?: string;
     provider?: LoginProvider;
   }

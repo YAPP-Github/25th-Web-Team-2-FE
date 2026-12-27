@@ -1,30 +1,30 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { Session } from 'next-auth';
+import { useSession } from 'next-auth/react';
 
 import { fetchClient } from '@apis/config/fetchClient';
+import { TEMP_TOKEN } from '@constants/config';
 import { getQueryClient } from '@lib/getQueryClient';
 
-const CustomQueryClientProvider = ({
-  children,
-  session,
-}: {
-  children: React.ReactNode;
-  session: Session | null;
-}) => {
+const CustomQueryClientProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = getQueryClient();
+
+  // NOTE: 서버에서 내려준 세션은 토큰 재발급 후에도 바뀌지 않으므로, 갱신되는 SessionProvider 의 세션을 사용한다.
+  const { data: session } = useSession();
+  const accessToken = session?.accessToken;
 
   const isClient = typeof window !== 'undefined';
 
-  if (isClient && session?.accessToken) {
-    fetchClient.onRequest((config) => {
-      config.headers = {
+  // 임시 사용자의 토큰은 백엔드에서 거부되므로 붙이지 않는다.
+  if (isClient && accessToken && accessToken !== TEMP_TOKEN) {
+    // 요청에 명시된 Authorization(재발급 후 재시도 등)이 있으면 그 값을 유지한다.
+    fetchClient.onRequest((config) => ({
+      ...config,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
         ...config.headers,
-        Authorization: `Bearer ${session.accessToken}`,
-      };
-
-      return config;
-    });
+      },
+    }));
   }
 
   return (

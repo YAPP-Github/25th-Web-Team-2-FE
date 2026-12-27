@@ -1,10 +1,10 @@
 import { getServerSession } from 'next-auth';
 import { getSession } from 'next-auth/react';
 
-import { authOptions, loginWithCredentials } from '@lib/auth-utils';
+import { authOptions, loginWithCredentials, logoutBySessionExpired } from '@lib/auth-utils';
 
 import { createBaseFetchClient, FetchProps, RequestProps } from './createBaseFetchClient';
-import { CustomError } from './error';
+import { AuthError, CustomError } from './error';
 import { AuthErrorCode } from './types';
 import { updateAccessToken } from '../login';
 
@@ -74,7 +74,14 @@ export const retryLogin = async <T>({
       });
     }
 
-    const userInfo = await updateAccessToken(refreshToken);
+    const userInfo = await updateAccessToken(refreshToken).catch(async (error) => {
+      // 리프레시 토큰이 거부되면 세션을 이어갈 수 없으므로 로그아웃 후 로그인 화면으로 보낸다.
+      if (error instanceof AuthError && typeof window !== 'undefined') {
+        await logoutBySessionExpired();
+      }
+
+      throw error;
+    });
 
     await loginWithCredentials({
       accessToken: userInfo.accessToken,

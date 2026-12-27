@@ -45,7 +45,7 @@ export default function Providers({
   return (
     <SessionProvider session={session}>
       <MSWProvider>
-        <CustomQueryClientProvider session={session}>
+        <CustomQueryClientProvider>
           <ToastProvider>
             <OverlayProvider>{children}</OverlayProvider>
           </ToastProvider>

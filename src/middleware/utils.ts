@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { JWT } from 'next-auth/jwt';
 
+import { isSessionExpired } from '@lib/sessionExpiry';
+
 /**
  * 디바이스 타입 감지 함수
  */
@@ -26,26 +28,38 @@ export const goToHome = (request: NextRequest) => {
 /**
  * 토큰 만료 체크
  */
-export const isExpiredToken = (token: JWT) => {
-  const currentTimeSec = Math.floor(Date.now() / 1000);
-  const isExpired = token.exp < currentTimeSec;
-  return isExpired;
-};
+export const isExpiredToken = (token: JWT) => isSessionExpired(token);
+
+const AUTH_COOKIE_NAMES = ['session-token', 'csrf-token', 'callback-url'].map(
+  (name) => `next-auth.${name}`,
+);
+
+// HTTPS 환경에서 next-auth 가 붙이는 쿠키 접두사
+const SECURE_COOKIE_PREFIXES = ['__Secure-', '__Host-'];
 
 /**
  * Next-Auth 관련 모든 쿠키 삭제
  */
 export const clearAuthCookies = (request: NextRequest, response: NextResponse) => {
-  const cookiesToClear = [
-    'next-auth.session-token',
-    'next-auth.csrf-token',
-    'next-auth.callback-url',
-  ];
-
-  cookiesToClear.forEach((cookieName) => {
+  AUTH_COOKIE_NAMES.forEach((cookieName) => {
     if (request.cookies.has(cookieName)) {
       response.cookies.delete(cookieName);
     }
+
+    SECURE_COOKIE_PREFIXES.forEach((prefix) => {
+      const secureCookieName = `${prefix}${cookieName}`;
+
+      if (request.cookies.has(secureCookieName)) {
+        // 접두사 쿠키는 Secure, Path=/ 속성이 없으면 브라우저가 Set-Cookie 를 무시한다.
+        response.cookies.set({
+          name: secureCookieName,
+          value: '',
+          path: '/',
+          secure: true,
+          expires: new Date(0),
+        });
+      }
+    });
   });
 };
 

@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { JWT } from 'next-auth/jwt';
 
-import { ROLE } from '@constants/config';
+import { ROLE, TEMP_TOKEN } from '@constants/config';
 
 import { clearAuthCookies } from '../utils';
 import { goToHome } from '../utils';
 
 
 export function myPostsHandler(request: NextRequest, token: JWT | null) {
-  const isTempUser = token?.isTempUser === true && token?.accessToken === 'temp-token';
+  const isTempUser = token?.isTempUser === true && token?.accessToken === TEMP_TOKEN;
 
   if (isTempUser) {
     const response = NextResponse.next();

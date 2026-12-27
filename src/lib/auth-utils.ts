@@ -3,6 +3,10 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import { signIn, signOut } from 'next-auth/react';
 
 import { LoginProvider, Role } from '@/types/user';
+import { TEMP_TOKEN } from '@constants/config';
+
+import { getAbsoluteExpiresAt, isSessionExpired, SESSION_MAX_AGE_SEC } from './sessionExpiry';
+import { SESSION_STORAGE_KEYS, sessionStorageManager } from './sessionStorageManager';
 
 interface LoginWithCredentialsParams {
   accessToken: string;
@@ -37,8 +41,8 @@ export const joinWithCredentials = async ({
   provider,
 }: JoinWithCredentialsParams) => {
   await signIn('credentials', {
-    accessToken: 'temp-token',
-    refreshToken: 'temp-token',
+    accessToken: TEMP_TOKEN,
+    refreshToken: TEMP_TOKEN,
     role,
     isTempUser: 'true',
     redirect: false,
@@ -52,8 +56,15 @@ export const logout = async () => {
   await signOut({ callbackUrl: '/' });
 };
 
+// 세션 만료로 인한 로그아웃 처리 함수
+// 로그인 화면으로 이동하며, 이동 후 안내 토스트를 띄울 수 있도록 표시를 남긴다. (LoginError 에서 사용)
+export const logoutBySessionExpired = async () => {
+  sessionStorageManager.set(SESSION_STORAGE_KEYS.sessionExpiredNotice, true);
+  await signOut({ callbackUrl: '/login' });
+};
+
 export const isUnauthorizedUser = (session?: Session | null) => {
-  return Boolean(session?.isTempUser) && session?.accessToken === 'temp-token';
+  return Boolean(session?.isTempUser) && session?.accessToken === TEMP_TOKEN;
 };
 
 export const authOptions: NextAuthOptions = {
@@ -99,10 +110,10 @@ export const authOptions: NextAuthOptions = {
           token.isTempUser = user.isTempUser;
           token.oauthEmail = user.oauthEmail;
           token.provider = user.provider;
-
-          const currentTime = Math.floor(Date.now() / 1000);
-          token.exp = currentTime + 15 * 60; // 15분 후 만료
         }
+
+        // NOTE: token.exp 는 next-auth 가 인코딩할 때마다 session.maxAge 로 덮어쓰므로 별도 클레임에 저장한다.
+        token.absoluteExpiresAt = getAbsoluteExpiresAt(Boolean(user.isTempUser));
       }
 
       // useSession의 update 트리거 시 토큰 정보 갱신
@@ -116,6 +127,11 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
     async session({ session, token }) {
+      // 로그인 후 유지 시간이 지난 세션은 토큰 정보를 내려주지 않아 비로그인으로 취급되게 한다.
+      if (isSessionExpired(token)) {
+        return session;
+      }
+
       // 세션에 토큰 정보 추가
       session.accessToken = token.accessToken;
       session.refreshToken = token.refreshToken;
@@ -133,6 +149,6 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 1 * 60 * 60, // 1시간
+    maxAge: SESSION_MAX_AGE_SEC,
   },
 };
