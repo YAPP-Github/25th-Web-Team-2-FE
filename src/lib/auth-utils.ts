@@ -4,6 +4,8 @@ import { signIn, signOut } from 'next-auth/react';
 
 import { LoginProvider, Role } from '@/types/user';
 
+import { getAbsoluteExpiresAt, isSessionExpired, SESSION_MAX_AGE_SEC } from './sessionExpiry';
+
 interface LoginWithCredentialsParams {
   accessToken: string;
   refreshToken: string;
@@ -99,10 +101,10 @@ export const authOptions: NextAuthOptions = {
           token.isTempUser = user.isTempUser;
           token.oauthEmail = user.oauthEmail;
           token.provider = user.provider;
-
-          const currentTime = Math.floor(Date.now() / 1000);
-          token.exp = currentTime + 15 * 60; // 15분 후 만료
         }
+
+        // NOTE: token.exp 는 next-auth 가 인코딩할 때마다 session.maxAge 로 덮어쓰므로 별도 클레임에 저장한다.
+        token.absoluteExpiresAt = getAbsoluteExpiresAt(Boolean(user.isTempUser));
       }
 
       // useSession의 update 트리거 시 토큰 정보 갱신
@@ -116,6 +118,11 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
     async session({ session, token }) {
+      // 로그인 후 유지 시간이 지난 세션은 토큰 정보를 내려주지 않아 비로그인으로 취급되게 한다.
+      if (isSessionExpired(token)) {
+        return session;
+      }
+
       // 세션에 토큰 정보 추가
       session.accessToken = token.accessToken;
       session.refreshToken = token.refreshToken;
@@ -133,6 +140,6 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 1 * 60 * 60, // 1시간
+    maxAge: SESSION_MAX_AGE_SEC,
   },
 };

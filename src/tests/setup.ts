@@ -11,26 +11,28 @@ afterEach(() => {
   cleanup();
 });
 
-// JSDOM 폴리필 추가
-Object.defineProperty(Element.prototype, 'hasPointerCapture', {
-  value: vi.fn().mockReturnValue(false),
-  writable: true,
-});
+// JSDOM 폴리필 추가 (node 환경 테스트에서는 건너뜀)
+if (typeof Element !== 'undefined') {
+  Object.defineProperty(Element.prototype, 'hasPointerCapture', {
+    value: vi.fn().mockReturnValue(false),
+    writable: true,
+  });
 
-Object.defineProperty(Element.prototype, 'setPointerCapture', {
-  value: vi.fn(),
-  writable: true,
-});
+  Object.defineProperty(Element.prototype, 'setPointerCapture', {
+    value: vi.fn(),
+    writable: true,
+  });
 
-Object.defineProperty(Element.prototype, 'releasePointerCapture', {
-  value: vi.fn(),
-  writable: true,
-});
+  Object.defineProperty(Element.prototype, 'releasePointerCapture', {
+    value: vi.fn(),
+    writable: true,
+  });
 
-Object.defineProperty(Element.prototype, 'scrollIntoView', {
-  value: vi.fn(),
-  writable: true,
-});
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    value: vi.fn(),
+    writable: true,
+  });
+}
 
 // 공통 모킹 설정
 const mockSearchParams = new URLSearchParams();
