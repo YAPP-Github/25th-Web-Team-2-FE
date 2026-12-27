@@ -4,6 +4,7 @@ import { TIME_REQUIRED } from '@constants/config';
 import { MATCH_TYPE } from '@constants/filters';
 import { GENDER } from '@constants/user';
 import { EXPERIMENT_TYPE } from '@upload/constants/experimentType';
+import { isHttpUrl } from '@utils/isHttpUrl';
 
 const UploadExperimentPostFormSchema = () => {
   const requiredAge = z.preprocess(
@@ -93,6 +94,7 @@ const UploadExperimentPostFormSchema = () => {
         .string()
         .max(100, '최대 100자 이하로 입력해 주세요')
         .url({ message: 'URL 형식에 맞춰 입력해 주세요' })
+        .refine(isHttpUrl, { message: 'http:// 또는 https:// 로 시작하는 주소를 입력해 주세요' })
         .nullable(),
 
       // 연락처
