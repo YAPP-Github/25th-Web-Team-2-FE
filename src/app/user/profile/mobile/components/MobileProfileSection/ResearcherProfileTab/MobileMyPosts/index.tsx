@@ -64,7 +64,7 @@ const MobileMyPosts = () => {
   const handleClickMenu = (postId: string) => {
     open(() => (
       <AllMenuBottomSheet
-        onClose={close}
+        onClose={closeBottomSheet}
         postId={postId}
         handleClickEditPost={handleClickEditPost}
         onRecruitComplete={{

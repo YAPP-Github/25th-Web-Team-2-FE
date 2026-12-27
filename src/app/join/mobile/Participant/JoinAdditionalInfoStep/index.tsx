@@ -73,8 +73,14 @@ const JoinAdditionalInfoStep = ({ onSubmit }: JoinAdditionalInfoStepProps) => {
           if (!open) unmount();
         }}
         onClose={unmount}
-        onSubmit={handleClickJoin}
-        onConsent={handleSubmitAfterConsent}
+        onSubmit={() => {
+          unmount();
+          handleClickJoin();
+        }}
+        onConsent={() => {
+          unmount();
+          handleSubmitAfterConsent();
+        }}
       />
     ));
   };

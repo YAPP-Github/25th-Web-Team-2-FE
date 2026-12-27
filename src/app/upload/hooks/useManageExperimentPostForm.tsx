@@ -152,7 +152,7 @@ const useManageExperimentPostForm = ({
           overlay.open(({ isOpen, unmount }) => (
             <AlertModal
               title="공고 등록에 실패했어요"
-              description={error.message}
+              description={error.message || '시간을 두고 다시 시도해 주세요'}
               open={isOpen}
               onOpenChange={(open) => {
                 if (!open) unmount();

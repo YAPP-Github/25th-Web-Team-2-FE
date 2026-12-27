@@ -71,7 +71,7 @@ const MyPostsTable = ({
   const { data, isLoading, error, refetch: refetchMyPosts } = myPostAPIResponse;
 
   /* 모집 상태 변경 */
-  const { mutateAsync: updateRecruitStatusMutation } = useUpdateRecruitStatusMutation();
+  const { mutate: updateRecruitStatusMutation } = useUpdateRecruitStatusMutation();
 
   const handleRecruitStatusUpdate = async (experimentPostId: string, recruitStatus: boolean) => {
     if (!recruitStatus) return;

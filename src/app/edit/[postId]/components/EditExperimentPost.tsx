@@ -59,10 +59,11 @@ const EditExperimentPost = ({ params }: { params: { postId: string } }) => {
   };
 
   // 공고를 불러오지 못하면 알림 모달을 띄우고, 닫으면 이전 페이지로 이동
-  const loadErrorMessage = originExperimentError?.message;
+  const hasLoadError = Boolean(originExperimentError);
+  const loadErrorMessage = originExperimentError?.message ?? '';
 
   useEffect(() => {
-    if (loadErrorMessage === undefined) return;
+    if (!hasLoadError) return;
 
     const overlayId = overlay.open(({ isOpen, unmount }) => (
       <AlertModal
@@ -80,7 +81,7 @@ const EditExperimentPost = ({ params }: { params: { postId: string } }) => {
     ));
 
     return () => overlay.unmount(overlayId);
-  }, [loadErrorMessage, router]);
+  }, [hasLoadError, loadErrorMessage, router]);
 
   useEffect(() => {
     if (applyMethodData) {
