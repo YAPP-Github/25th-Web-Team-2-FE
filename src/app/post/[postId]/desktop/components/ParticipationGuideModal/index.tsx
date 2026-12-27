@@ -4,7 +4,6 @@ import Icon from '@components/Icon';
 import { useToast } from '@hooks/useToast';
 import { trackEvent } from '@lib/mixpanelClient';
 import { colors } from '@styles/colors';
-import { isHttpUrl } from '@utils/isHttpUrl';
 
 import {
   participationGuideContent,
@@ -89,24 +88,20 @@ const ParticipationGuideModal = ({
                 <div className={contactInfoRowContainer}>
                   <span className={contactInfoTitle}>링크</span>
                   <div className={contactInfoContent}>
-                    {isHttpUrl(applyMethodData.formUrl) ? (
-                      <a
-                        href={applyMethodData.formUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: colors.primaryMint, textDecoration: 'underline' }}
-                        onClick={() => {
-                          trackEvent('ApplyMethod Interaction', {
-                            action: 'Link Clicked',
-                            link_url: applyMethodData.formUrl ?? '',
-                          });
-                        }}
-                      >
-                        {applyMethodData.formUrl}
-                      </a>
-                    ) : (
-                      <span>{applyMethodData.formUrl}</span>
-                    )}
+                    <a
+                      href={applyMethodData.formUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: colors.primaryMint, textDecoration: 'underline' }}
+                      onClick={() => {
+                        trackEvent('ApplyMethod Interaction', {
+                          action: 'Link Clicked',
+                          link_url: applyMethodData.formUrl ?? '',
+                        });
+                      }}
+                    >
+                      {applyMethodData.formUrl}
+                    </a>
                     <Icon
                       icon="Copy"
                       width={16}
