@@ -2,11 +2,11 @@ import { fetchExperimentPost } from '../server/fetchExperimentPost';
 import ExperimentPostContainer from './components/ExperimentPostContainer';
 
 interface DesktopPageProps {
-  params: { postId: string };
+  params: Promise<{ postId: string }>;
 }
 
 export default async function ExperimentPostDesktopPage({ params }: DesktopPageProps) {
-  const { postId } = params;
+  const { postId } = await params;
 
   const { postDetailData, applyMethodData } = await fetchExperimentPost(postId);
 

@@ -1,5 +1,7 @@
 'use client';
 
+import { use } from 'react';
+
 import useUserInfo from '@home/hooks/useUserInfo';
 import { isParticipantInfo, isResearcherInfo } from '@utils/typeGuard';
 
@@ -13,13 +15,13 @@ import { ParticipantParams, ResearcherParams } from './types/params';
 
 
 interface PageProps {
-  params: {
+  params: Promise<{
     infoType: ParticipantParams | ResearcherParams;
-  };
+  }>;
 }
 
 const EditProfilePage = ({ params }: PageProps) => {
-  const { infoType } = params;
+  const { infoType } = use(params);
   const { userInfo } = useUserInfo();
 
   const isParticipant = isParticipantInfo(userInfo) && isParticipantParams(infoType);

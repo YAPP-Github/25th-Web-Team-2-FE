@@ -1,7 +1,7 @@
 import EditExperimentPost from './components/EditExperimentPost';
 
-const EditPostPage = ({ params }: { params: { postId: string } }) => {
-  return <EditExperimentPost params={params} />;
+const EditPostPage = async ({ params }: { params: Promise<{ postId: string }> }) => {
+  return <EditExperimentPost params={await params} />;
 };
 
 export default EditPostPage;

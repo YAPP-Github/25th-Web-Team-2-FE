@@ -1,18 +1,10 @@
-import dynamic from 'next/dynamic';
 import { PropsWithChildren } from 'react';
-
 
 import Footer from '@components/Footer';
 import Header from '@components/Header';
 
 import { defaultLayout, defaultLayoutContainer } from './DefaultLayout.css';
-
-const BackToTopButton = dynamic(
-  () => import('@common/Button/BackToTopButton'),
-  {
-    ssr: false,
-  },
-);
+import LazyBackToTopButton from './LazyBackToTopButton';
 
 const DefaultLayout = ({ children }: PropsWithChildren) => {
   return (
@@ -21,7 +13,7 @@ const DefaultLayout = ({ children }: PropsWithChildren) => {
       <div className={defaultLayout}>
         {children}
         <Footer />
-        <BackToTopButton />
+        <LazyBackToTopButton />
       </div>
     </div>
   );

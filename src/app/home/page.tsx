@@ -45,12 +45,14 @@ const homeJsonLd = [
 ];
 
 interface HomePageProps {
-  searchParams: {
+  searchParams: Promise<{
     [k in keyof ExperimentPostListFilters]?: string;
-  };
+  }>;
 }
 
-export default async function Home({ searchParams }: HomePageProps) {
+export default async function Home(props: HomePageProps) {
+  const searchParams = await props.searchParams;
+
   return (
     <DefaultLayout>
       <script
