@@ -4,14 +4,14 @@
  */
 const SESSION_EXPIRED_NOTICE_KEY = 'SESSION_EXPIRED_NOTICE';
 
-export const markSessionExpiredNotice = () => {
+export const setSessionExpiredNotice = () => {
   sessionStorage.setItem(SESSION_EXPIRED_NOTICE_KEY, 'true');
 };
 
-// 표시가 있으면 지우고 true 를 반환한다.
-export const consumeSessionExpiredNotice = () => {
-  const hasNotice = sessionStorage.getItem(SESSION_EXPIRED_NOTICE_KEY) !== null;
-  sessionStorage.removeItem(SESSION_EXPIRED_NOTICE_KEY);
+export const hasSessionExpiredNotice = () => {
+  return sessionStorage.getItem(SESSION_EXPIRED_NOTICE_KEY) !== null;
+};
 
-  return hasNotice;
+export const clearSessionExpiredNotice = () => {
+  sessionStorage.removeItem(SESSION_EXPIRED_NOTICE_KEY);
 };

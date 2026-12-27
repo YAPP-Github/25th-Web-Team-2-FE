@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { PropsWithChildren, useEffect } from 'react';
 
 import { useToast } from '@hooks/useToast';
-import { consumeSessionExpiredNotice } from '@lib/sessionExpiredNotice';
+import { clearSessionExpiredNotice, hasSessionExpiredNotice } from '@lib/sessionExpiredNotice';
 
 const LoginError = ({ children }: PropsWithChildren) => {
   const queryClient = useQueryClient();
@@ -21,8 +21,9 @@ const LoginError = ({ children }: PropsWithChildren) => {
 
   // 세션 만료로 자동 로그아웃되어 넘어온 경우 안내
   useEffect(() => {
-    if (consumeSessionExpiredNotice()) {
+    if (hasSessionExpiredNotice()) {
       toast.error({ message: '로그인 세션이 만료되었어요. 다시 로그인해 주세요', duration: 2000 });
+      clearSessionExpiredNotice();
     }
   }, [toast]);
 
