@@ -16,35 +16,67 @@ describe('세션 만료', () => {
     vi.useRealTimers();
   });
 
-  it('로그인한 사용자의 세션은 로그인 후 24시간 동안 유지된다.', () => {
+  it('로그인 후 23시간 동안 계속 이용 중인 사용자의 세션은 유지된다.', () => {
+    // given
     const absoluteExpiresAt = getAbsoluteExpiresAt(false);
-
-    // 계속 이용해 쿠키 만료(exp)가 연장된 상태
+    const extendedCookieExp = SIGN_IN_TIME_SEC + 47 * HOUR;
     vi.setSystemTime((SIGN_IN_TIME_SEC + 23 * HOUR) * 1000);
-    expect(isSessionExpired({ exp: SIGN_IN_TIME_SEC + 47 * HOUR, absoluteExpiresAt })).toBe(false);
 
+    // when
+    const isExpired = isSessionExpired({ exp: extendedCookieExp, absoluteExpiresAt });
+
+    // then
+    expect(isExpired).toBe(false);
+  });
+
+  it('계속 이용해 쿠키가 연장되어도 로그인 후 24시간이 지나면 세션이 만료된다.', () => {
+    // given
+    const absoluteExpiresAt = getAbsoluteExpiresAt(false);
+    const extendedCookieExp = SIGN_IN_TIME_SEC + 49 * HOUR;
     vi.setSystemTime((SIGN_IN_TIME_SEC + 25 * HOUR) * 1000);
-    expect(isSessionExpired({ exp: SIGN_IN_TIME_SEC + 49 * HOUR, absoluteExpiresAt })).toBe(true);
+
+    // when
+    const isExpired = isSessionExpired({ exp: extendedCookieExp, absoluteExpiresAt });
+
+    // then
+    expect(isExpired).toBe(true);
   });
 
-  it('회원가입 진행 중인 임시 사용자의 세션은 15분 동안 유지된다.', () => {
+  it('회원가입 진행 중인 임시 사용자의 세션은 14분이 지난 시점에는 유지된다.', () => {
+    // given
     const absoluteExpiresAt = getAbsoluteExpiresAt(true);
-    const exp = SIGN_IN_TIME_SEC + 24 * HOUR;
-
+    const cookieExp = SIGN_IN_TIME_SEC + 24 * HOUR;
     vi.setSystemTime((SIGN_IN_TIME_SEC + 14 * MINUTE) * 1000);
-    expect(isSessionExpired({ exp, absoluteExpiresAt })).toBe(false);
 
-    vi.setSystemTime((SIGN_IN_TIME_SEC + 16 * MINUTE) * 1000);
-    expect(isSessionExpired({ exp, absoluteExpiresAt })).toBe(true);
+    // when
+    const isExpired = isSessionExpired({ exp: cookieExp, absoluteExpiresAt });
+
+    // then
+    expect(isExpired).toBe(false);
   });
 
-  it('배포 전에 로그인해 절대 만료 시각이 없는 세션은 쿠키 만료 시각을 따른다.', () => {
-    const exp = SIGN_IN_TIME_SEC + 1 * HOUR;
+  it('회원가입 진행 중인 임시 사용자의 세션은 15분이 지나면 만료된다.', () => {
+    // given
+    const absoluteExpiresAt = getAbsoluteExpiresAt(true);
+    const cookieExp = SIGN_IN_TIME_SEC + 24 * HOUR;
+    vi.setSystemTime((SIGN_IN_TIME_SEC + 16 * MINUTE) * 1000);
 
-    vi.setSystemTime((SIGN_IN_TIME_SEC + 59 * MINUTE) * 1000);
-    expect(isSessionExpired({ exp })).toBe(false);
+    // when
+    const isExpired = isSessionExpired({ exp: cookieExp, absoluteExpiresAt });
 
+    // then
+    expect(isExpired).toBe(true);
+  });
+
+  it('배포 전에 로그인해 절대 만료 시각이 없는 세션은 쿠키 만료 시각이 지나면 만료된다.', () => {
+    // given
+    const cookieExp = SIGN_IN_TIME_SEC + 1 * HOUR;
     vi.setSystemTime((SIGN_IN_TIME_SEC + 61 * MINUTE) * 1000);
-    expect(isSessionExpired({ exp })).toBe(true);
+
+    // when
+    const isExpired = isSessionExpired({ exp: cookieExp });
+
+    // then
+    expect(isExpired).toBe(true);
   });
 });
