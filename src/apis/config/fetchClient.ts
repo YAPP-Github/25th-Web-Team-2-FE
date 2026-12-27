@@ -1,3 +1,5 @@
+import { TEMP_TOKEN } from '@constants/config';
+
 import { createBaseFetchClient, RequestProps } from './createBaseFetchClient';
 import { retryLogin } from './utils';
 
@@ -48,7 +50,8 @@ export const fetchClient = createBaseFetchClient({
 export const createSSRFetchClient = (accessToken?: string) => {
   return createBaseFetchClient({
     onRequest: (config: RequestProps) => {
-      if (accessToken) {
+      // 임시 사용자의 토큰은 백엔드에서 거부되므로 붙이지 않는다.
+      if (accessToken && accessToken !== TEMP_TOKEN) {
         return {
           ...config,
           headers: {

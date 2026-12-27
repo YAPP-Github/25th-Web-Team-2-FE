@@ -4,6 +4,7 @@ import { Session } from 'next-auth';
 import { useSession } from 'next-auth/react';
 
 import { fetchClient } from '@apis/config/fetchClient';
+import { TEMP_TOKEN } from '@constants/config';
 import { getQueryClient } from '@lib/getQueryClient';
 
 const CustomQueryClientProvider = ({
@@ -21,7 +22,8 @@ const CustomQueryClientProvider = ({
 
   const isClient = typeof window !== 'undefined';
 
-  if (isClient && accessToken) {
+  // 임시 사용자의 토큰은 백엔드에서 거부되므로 붙이지 않는다.
+  if (isClient && accessToken && accessToken !== TEMP_TOKEN) {
     // 요청에 명시된 Authorization(재발급 후 재시도 등)이 있으면 그 값을 유지한다.
     fetchClient.onRequest((config) => ({
       ...config,

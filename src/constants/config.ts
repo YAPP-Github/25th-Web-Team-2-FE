@@ -3,6 +3,9 @@ export const ROLE = {
   participant: 'PARTICIPANT',
 } as const;
 
+// 회원가입을 마치지 않은 임시 사용자의 세션에 넣는 토큰 값. 백엔드에서 유효한 토큰이 아니다.
+export const TEMP_TOKEN = 'temp-token';
+
 export const LOGIN_PROVIDER = {
   google: 'GOOGLE',
   naver: 'NAVER',

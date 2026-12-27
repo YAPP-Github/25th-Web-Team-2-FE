@@ -3,6 +3,7 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import { signIn, signOut } from 'next-auth/react';
 
 import { LoginProvider, Role } from '@/types/user';
+import { TEMP_TOKEN } from '@constants/config';
 
 import { getAbsoluteExpiresAt, isSessionExpired, SESSION_MAX_AGE_SEC } from './sessionExpiry';
 import { SESSION_STORAGE_KEYS, sessionStorageManager } from './sessionStorageManager';
@@ -40,8 +41,8 @@ export const joinWithCredentials = async ({
   provider,
 }: JoinWithCredentialsParams) => {
   await signIn('credentials', {
-    accessToken: 'temp-token',
-    refreshToken: 'temp-token',
+    accessToken: TEMP_TOKEN,
+    refreshToken: TEMP_TOKEN,
     role,
     isTempUser: 'true',
     redirect: false,
@@ -63,7 +64,7 @@ export const logoutBySessionExpired = async () => {
 };
 
 export const isUnauthorizedUser = (session?: Session | null) => {
-  return Boolean(session?.isTempUser) && session?.accessToken === 'temp-token';
+  return Boolean(session?.isTempUser) && session?.accessToken === TEMP_TOKEN;
 };
 
 export const authOptions: NextAuthOptions = {
