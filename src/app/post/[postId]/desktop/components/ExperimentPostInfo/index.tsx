@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { overlay } from 'overlay-kit';
+import { useEffect } from 'react';
 
 import Icon from '@components/Icon';
 import { useToast } from '@hooks/useToast';
@@ -28,7 +29,6 @@ interface ExperimentPostInfoProps {
 }
 
 const ExperimentPostInfo = ({ postDetailData }: ExperimentPostInfoProps) => {
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const toast = useToast();
 
   const router = useRouter();
@@ -36,8 +36,21 @@ const ExperimentPostInfo = ({ postDetailData }: ExperimentPostInfoProps) => {
   /* 공고 삭제 */
   const { mutate: deleteExperimentPostMutation } = useDeleteExperimentPostMutation();
 
-  const handleDeletePost = () => {
-    setIsDeleteModalOpen(false);
+  const handleDeletePost = async () => {
+    const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
+      <DeleteConfirmModal
+        isOpen={isOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            close(false);
+            unmount();
+          }
+        }}
+        onDelete={() => close(true)}
+      />
+    ));
+
+    if (!isConfirmed) return;
 
     deleteExperimentPostMutation(
       { postId: postDetailData.experimentPostId },
@@ -73,7 +86,7 @@ const ExperimentPostInfo = ({ postDetailData }: ExperimentPostInfoProps) => {
                 <button className={buttonStyles}>수정</button>
               </Link>
               <div style={{ width: '0.1rem', height: '0.8rem', backgroundColor: colors.line03 }} />
-              <button className={buttonStyles} onClick={() => setIsDeleteModalOpen(true)}>
+              <button className={buttonStyles} onClick={handleDeletePost}>
                 삭제
               </button>
             </div>
@@ -93,12 +106,6 @@ const ExperimentPostInfo = ({ postDetailData }: ExperimentPostInfoProps) => {
         </div>
       </div>
 
-      {/* 삭제 confirm modal */}
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onOpenChange={setIsDeleteModalOpen}
-        onDelete={handleDeletePost}
-      />
     </>
   );
 };

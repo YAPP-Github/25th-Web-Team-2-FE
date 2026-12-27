@@ -3,6 +3,7 @@
 import { Popover, PopoverContent, PopoverTrigger } from '@radix-ui/react-popover';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { overlay } from 'overlay-kit';
 import { useState } from 'react';
 
 
@@ -24,7 +25,6 @@ interface PostActionsPopoverProps {
 
 const PostActionsPopover = ({ experimentPostId }: PostActionsPopoverProps) => {
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   const router = useRouter();
   const toast = useToast();
@@ -37,13 +37,29 @@ const PostActionsPopover = ({ experimentPostId }: PostActionsPopoverProps) => {
     router.push(`/edit/${experimentPostId}`);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     setPopoverOpen(false);
-    setIsConfirmOpen(true);
-  };
 
-  const handleConfirmDelete = () => {
-    setIsConfirmOpen(false);
+    const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
+      <ConfirmModal
+        isOpen={isOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            close(false);
+            unmount();
+          }
+        }}
+        confirmTitle="정말 삭제하시겠어요?"
+        descriptionText="공고를 삭제하면 다시 되돌릴 수 없어요"
+        cancelText="취소"
+        confirmText="삭제하기"
+        confirmButtonColor={colors.field09}
+        onConfirm={() => close(true)}
+      />
+    ));
+
+    if (!isConfirmed) return;
+
     deleteExperimentPostMutation(
       { postId: experimentPostId },
       {
@@ -82,18 +98,6 @@ const PostActionsPopover = ({ experimentPostId }: PostActionsPopoverProps) => {
           </button>
         </PopoverContent>
       </Popover>
-
-      {/* 삭제 confirm modal */}
-      <ConfirmModal
-        isOpen={isConfirmOpen}
-        onOpenChange={setIsConfirmOpen}
-        confirmTitle="정말 삭제하시겠어요?"
-        descriptionText="공고를 삭제하면 다시 되돌릴 수 없어요"
-        cancelText="취소"
-        confirmText="삭제하기"
-        confirmButtonColor={colors.field09}
-        onConfirm={handleConfirmDelete}
-      />
     </>
   );
 };

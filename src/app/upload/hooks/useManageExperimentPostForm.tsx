@@ -2,9 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as Sentry from '@sentry/nextjs';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { overlay } from 'overlay-kit';
 import { Dispatch, SetStateAction, useEffect, useMemo } from 'react';
 import { FieldErrors, useForm } from 'react-hook-form';
 
+import AlertModal from '@common/Modal/AlertModal';
 import { MATCH_TYPE } from '@constants/filters';
 import { PATH } from '@constants/path';
 import { queryKey } from '@constants/queryKey';
@@ -32,8 +34,6 @@ import { uploadImages } from '../utils/uploadImages';
 
 interface useUploadExperimentPostProps {
   images: (File | string)[];
-  setOpenAlertModal: Dispatch<SetStateAction<boolean>>;
-  setErrorMessage: Dispatch<SetStateAction<string>>;
   isEdit?: boolean;
   postId?: string;
   setImages?: Dispatch<SetStateAction<(File | string)[]>>;
@@ -41,8 +41,6 @@ interface useUploadExperimentPostProps {
 
 const useManageExperimentPostForm = ({
   images,
-  setOpenAlertModal,
-  setErrorMessage,
   isEdit = false,
   postId,
   setImages,
@@ -83,14 +81,6 @@ const useManageExperimentPostForm = ({
     resolver: zodResolver(UploadExperimentPostSchema()),
     defaultValues: EXPERIMENT_POST_DEFAULT_VALUES,
   });
-
-  useEffect(() => {
-    if (!setErrorMessage) return;
-    if (originExperimentError) {
-      const errorMessage = originExperimentError.message;
-      setErrorMessage(errorMessage);
-    }
-  }, [originExperimentError, setErrorMessage]);
 
   // 기존 공고 데이터로 form reset
   useEffect(() => {
@@ -136,9 +126,17 @@ const useManageExperimentPostForm = ({
             form.reset();
           },
           onError: (error) => {
-            const errorMessage = error.message;
-            setErrorMessage(errorMessage);
-            setOpenAlertModal(true);
+            overlay.open(({ isOpen, unmount }) => (
+              <AlertModal
+                title="공고 수정에 실패했어요"
+                description={error.message}
+                open={isOpen}
+                onOpenChange={(open) => {
+                  if (!open) unmount();
+                }}
+                handleCloseModal={unmount}
+              />
+            ));
           },
         },
       );
@@ -151,9 +149,17 @@ const useManageExperimentPostForm = ({
           form.reset();
         },
         onError: (error) => {
-          const errorMessage = error.message;
-          setErrorMessage(errorMessage);
-          setOpenAlertModal(true);
+          overlay.open(({ isOpen, unmount }) => (
+            <AlertModal
+              title="공고 등록에 실패했어요"
+              description={error.message}
+              open={isOpen}
+              onOpenChange={(open) => {
+                if (!open) unmount();
+              }}
+              handleCloseModal={unmount}
+            />
+          ));
         },
       });
       trackEvent('Post Upload', {

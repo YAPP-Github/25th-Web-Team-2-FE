@@ -12,6 +12,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import Link from 'next/link';
+import { overlay } from 'overlay-kit';
 import { Dispatch, SetStateAction, useState } from 'react';
 
 import ConfirmModal from '@common/Modal/ConfirmModal';
@@ -64,8 +65,6 @@ const MyPostsTable = ({
 }: MyPostsTableProps) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  const [updateStatusConfirmOpen, setUpdateStatusConfirmOpen] = useState(false);
-  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
 
   const { isLoading: isUserInfoLoading } = useUserInfo();
 
@@ -74,24 +73,31 @@ const MyPostsTable = ({
   /* 모집 상태 변경 */
   const { mutateAsync: updateRecruitStatusMutation } = useUpdateRecruitStatusMutation();
 
-  const handleRecruitStatusUpdate = (experimentPostId: string, recruitStatus: boolean) => {
-    if (recruitStatus) {
-      setSelectedPostId(experimentPostId);
-      setUpdateStatusConfirmOpen(true);
-    }
-  };
+  const handleRecruitStatusUpdate = async (experimentPostId: string, recruitStatus: boolean) => {
+    if (!recruitStatus) return;
 
-  const confirmRecruitStatusUpdate = () => {
-    if (!selectedPostId) return;
+    const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
+      <ConfirmModal
+        isOpen={isOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            close(false);
+            unmount();
+          }
+        }}
+        confirmTitle={`모집 완료를 누르면 \n 다시 모집 상태를 바꿀 수 없어요`}
+        cancelText="닫기"
+        confirmText="변경하기"
+        onConfirm={() => close(true)}
+      />
+    ));
 
-    updateRecruitStatusMutation(
-      { postId: selectedPostId, params: { page: currentPage, count: PAGE_SIZE, order } },
-      {
-        onSettled: () => {
-          setUpdateStatusConfirmOpen(false);
-        },
-      },
-    );
+    if (!isConfirmed) return;
+
+    updateRecruitStatusMutation({
+      postId: experimentPostId,
+      params: { page: currentPage, count: PAGE_SIZE, order },
+    });
   };
 
   const columns: ColumnDef<MyPosts>[] = [
@@ -288,16 +294,6 @@ const MyPostsTable = ({
           />
         </PaginationContent>
       </Pagination>
-
-      {/* 모집 상태 변경 ConfirmModal */}
-      <ConfirmModal
-        isOpen={updateStatusConfirmOpen}
-        onOpenChange={setUpdateStatusConfirmOpen}
-        confirmTitle={`모집 완료를 누르면 \n 다시 모집 상태를 바꿀 수 없어요`}
-        cancelText="닫기"
-        confirmText="변경하기"
-        onConfirm={confirmRecruitStatusUpdate}
-      />
     </div>
   );
 };

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { overlay } from 'overlay-kit';
+import { useEffect } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
 import { ROLE } from '@/constants/config';
@@ -39,10 +40,6 @@ const JoinAdditionalInfoStep = ({ onSubmit }: JoinAdditionalInfoStepProps) => {
     formState: { errors, isSubmitting },
   } = useFormContext<ParticipantJoinSchemaType>();
 
-  const [isOpen, setIsOpen] = useState(false);
-  const openModal = () => setIsOpen(true);
-  const closeModal = () => setIsOpen(false);
-
   const matchConsent = useWatch({ name: 'matchConsent', control });
   const selectedArea = useWatch({ name: 'basicAddressInfo.region', control });
   const selectedAdditionalArea = useWatch({ name: 'additionalAddressInfo.region', control });
@@ -64,6 +61,22 @@ const JoinAdditionalInfoStep = ({ onSubmit }: JoinAdditionalInfoStepProps) => {
   const handleSubmitAfterConsent = () => {
     setValue('matchConsent', true);
     handleClickJoin();
+  };
+
+  const handleOpenMatchConsentModal = () => {
+    overlay.open(({ isOpen, unmount }) => (
+      <MatchConsentConfirmModal
+        title={`실험 추천 알림에\n동의하지 않으셨네요!`}
+        description={`선호 지역과 방식에 맞는 실험만 골라\n메일로 보내드릴게요. 동의하시겠어요?`}
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) unmount();
+        }}
+        onClose={unmount}
+        onSubmit={handleClickJoin}
+        onConsent={handleSubmitAfterConsent}
+      />
+    ));
   };
 
   useEffect(() => {
@@ -174,22 +187,12 @@ const JoinAdditionalInfoStep = ({ onSubmit }: JoinAdditionalInfoStepProps) => {
         <Button
           variant="primary"
           size="small"
-          onClick={matchConsent ? handleClickJoin : openModal}
+          onClick={matchConsent ? handleClickJoin : handleOpenMatchConsentModal}
           disabled={!isValid || isError || isSubmitting}
         >
           {isSubmitting ? '처리중...' : '회원가입'}
         </Button>
       </div>
-
-      <MatchConsentConfirmModal
-        title={`실험 추천 알림에\n동의하지 않으셨네요!`}
-        description={`선호 지역과 방식에 맞는 실험만 골라\n메일로 보내드릴게요. 동의하시겠어요?`}
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        onClose={closeModal}
-        onSubmit={handleClickJoin}
-        onConsent={handleSubmitAfterConsent}
-      />
     </main>
   );
 };

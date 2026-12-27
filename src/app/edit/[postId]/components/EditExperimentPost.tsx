@@ -1,19 +1,18 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { overlay } from 'overlay-kit';
 import { useEffect, useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 
 import Button from '@common/Button';
 import AlertModal from '@common/Modal/AlertModal';
-import ConfirmModal from '@common/Modal/ConfirmModal';
 import Spinner from '@common/Spinner';
 import { STEP, UPLOAD_STEP_LIST } from '@constants/steps';
 import useLeaveConfirmModal from '@hooks/useLeaveConfirmModal';
 import useFunnel from '@join/hooks/useFunnel';
 import { emptySubTitle } from '@my-posts/components/MyPostsTable/MyPostsTable.css';
 import { emptyViewLayout } from '@post/[postId]/desktop/components/ExperimentPostContainer/ExperimentPostContainer.css';
-import { colors } from '@styles/colors';
 import ApplyMethodSection from '@upload/components/ApplyMethodSection';
 import DescriptionSection from '@upload/components/DescriptionSection';
 import OutlineSection from '@upload/components/OutlineSection';
@@ -32,11 +31,7 @@ const EditExperimentPost = ({ params }: { params: { postId: string } }) => {
   const isEdit = pathname.startsWith('/edit');
   const router = useRouter();
 
-  const [openSubmitAlertDialog, setOpenSubmitAlertDialog] = useState<boolean>(false);
-  const [openUpdateAlertModal, setOpenUpdateAlertModal] = useState<boolean>(false);
-
   const [images, setImages] = useState<(File | string)[]>([]);
-  const [errorMessage, setErrorMessage] = useState<string>('');
 
   const { Funnel, currentStepIdx, Step, step, FunnelProvider, goToNext, goToPrev, isSubmitStep } =
     useFunnel(UPLOAD_STEP_LIST);
@@ -45,17 +40,13 @@ const EditExperimentPost = ({ params }: { params: { postId: string } }) => {
     useManageExperimentPostForm({
       isEdit,
       postId: params.postId,
-      setOpenAlertModal: setOpenSubmitAlertDialog,
       images,
       setImages,
-      setErrorMessage,
     });
 
   const isUserInputDirty = form.formState.isDirty;
 
-  const { isLeaveConfirmModalOpen, handleCancelLeave, handleConfirmLeave } = useLeaveConfirmModal({
-    isUserInputDirty,
-  });
+  useLeaveConfirmModal({ isUserInputDirty, goHome: false });
 
   const handleNext = async () => {
     const isValid = await form.trigger(
@@ -67,17 +58,29 @@ const EditExperimentPost = ({ params }: { params: { postId: string } }) => {
     }
   };
 
-  useEffect(() => {
-    if (originExperimentError) {
-      setOpenUpdateAlertModal(true);
-    }
-  }, [originExperimentError]);
+  // 공고를 불러오지 못하면 알림 모달을 띄우고, 닫으면 이전 페이지로 이동
+  const loadErrorMessage = originExperimentError?.message;
 
-  // 모달 닫을 때 이전 페이지로 이동
-  const handleCloseModal = () => {
-    setOpenUpdateAlertModal(false);
-    router.back();
-  };
+  useEffect(() => {
+    if (loadErrorMessage === undefined) return;
+
+    const overlayId = overlay.open(({ isOpen, unmount }) => (
+      <AlertModal
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) unmount();
+        }}
+        handleCloseModal={() => {
+          unmount();
+          router.back();
+        }}
+        title="공고를 불러오지 못했어요"
+        description={loadErrorMessage}
+      />
+    ));
+
+    return () => overlay.unmount(overlayId);
+  }, [loadErrorMessage, router]);
 
   useEffect(() => {
     if (applyMethodData) {
@@ -156,42 +159,6 @@ const EditExperimentPost = ({ params }: { params: { postId: string } }) => {
             </div>
           </div>
         </FunnelProvider>
-
-        {/* 공고 불러오기 실패 시 모달 */}
-        <AlertModal
-          open={openUpdateAlertModal}
-          onOpenChange={setOpenUpdateAlertModal}
-          handleCloseModal={handleCloseModal}
-          title="공고를 불러오지 못했어요"
-          description={errorMessage}
-        />
-
-        {/* 공고 수정 실패 시 모달 */}
-        <AlertModal
-          title="공고 수정에 실패했어요"
-          description={errorMessage}
-          open={openSubmitAlertDialog}
-          onOpenChange={setOpenSubmitAlertDialog}
-          handleCloseModal={() => {
-            setOpenSubmitAlertDialog(false);
-          }}
-        />
-
-        {/* 공고 수정 중 이탈 시 ConfirmModal */}
-        <ConfirmModal
-          isOpen={isLeaveConfirmModalOpen}
-          onOpenChange={(open) => {
-            if (!open) {
-              handleCancelLeave();
-            }
-          }}
-          confirmTitle="페이지에서 나가시겠어요?"
-          descriptionText="입력한 내용은 따로 저장되지 않아요"
-          cancelText="취소"
-          confirmText="나가기"
-          confirmButtonColor={colors.field09}
-          onConfirm={() => handleConfirmLeave({ goHome: false })}
-        />
       </FormProvider>
     </section>
   );
