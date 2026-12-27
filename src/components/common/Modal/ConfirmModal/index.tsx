@@ -17,7 +17,8 @@ import {
 
 interface ConfirmModalProps {
   isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
+  // 닫기 버튼, 바깥 클릭, Esc, 확인·취소 등 어떤 경로로든 모달이 닫힐 때 호출된다.
+  onClose: () => void;
   confirmTitle: string;
   cancelText: string;
   confirmText: string;
@@ -31,7 +32,7 @@ interface ConfirmModalProps {
 
 const ConfirmModal = ({
   isOpen,
-  onOpenChange,
+  onClose,
   confirmTitle,
   descriptionText,
   descriptionTextColor = colors.text03,
@@ -43,7 +44,12 @@ const ConfirmModal = ({
   isMobile = false,
 }: ConfirmModalProps) => {
   return (
-    <Dialog.Root open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog.Root
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <Dialog.Portal>
         <Dialog.Overlay className={dialogOverlay} />
         <Dialog.Content className={confirmContent({ isMobile })} aria-describedby={undefined}>

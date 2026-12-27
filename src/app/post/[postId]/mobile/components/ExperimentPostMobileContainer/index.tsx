@@ -45,11 +45,9 @@ const ExperimentPostMobileContainer = ({
     const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close: closeModal, unmount }) => (
       <ConfirmModal
         isOpen={isOpen}
-        onOpenChange={(isModalOpen) => {
-          if (!isModalOpen) {
-            closeModal(false);
-            unmount();
-          }
+        onClose={() => {
+          closeModal(false);
+          unmount();
         }}
         confirmTitle="해당 공고를 삭제할까요?"
         cancelText="닫기"
@@ -122,18 +120,16 @@ const ExperimentPostMobileContainer = ({
   }, []);
 
   return (
-    <>
-      <div>
-        <ExperimentPostMobileHeader
-          onOpenMenuBottomSheet={handleOpenMenuBottomSheet}
-          postDetailData={postDetailData}
-        />
-        <ExperimentPostMobileContentWrapper
-          postDetailData={postDetailData}
-          applyMethodData={applyMethodData}
-        />
-      </div>
-    </>
+    <div>
+      <ExperimentPostMobileHeader
+        onOpenMenuBottomSheet={handleOpenMenuBottomSheet}
+        postDetailData={postDetailData}
+      />
+      <ExperimentPostMobileContentWrapper
+        postDetailData={postDetailData}
+        applyMethodData={applyMethodData}
+      />
+    </div>
   );
 };
 

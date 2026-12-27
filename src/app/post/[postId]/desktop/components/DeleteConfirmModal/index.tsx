@@ -2,15 +2,15 @@ import ConfirmModal from '@common/Modal/ConfirmModal';
 
 interface DeleteConfirmModalProps {
   isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
   onDelete: () => void;
 }
 
-const DeleteConfirmModal = ({ isOpen, onOpenChange, onDelete }: DeleteConfirmModalProps) => {
+const DeleteConfirmModal = ({ isOpen, onClose, onDelete }: DeleteConfirmModalProps) => {
   return (
     <ConfirmModal
       isOpen={isOpen}
-      onOpenChange={onOpenChange}
+      onClose={onClose}
       confirmTitle="해당 공고를 삭제할까요?"
       cancelText="닫기"
       confirmText="삭제하기"

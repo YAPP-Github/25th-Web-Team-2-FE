@@ -45,11 +45,9 @@ const useLeaveConfirmModal = ({
         <ConfirmModal
           isMobile={isMobile}
           isOpen={isOpen}
-          onOpenChange={(open) => {
-            if (!open) {
-              close(false);
-              unmount();
-            }
+          onClose={() => {
+            close(false);
+            unmount();
           }}
           confirmTitle="페이지에서 나가시겠어요?"
           descriptionText="입력한 내용은 따로 저장되지 않아요"

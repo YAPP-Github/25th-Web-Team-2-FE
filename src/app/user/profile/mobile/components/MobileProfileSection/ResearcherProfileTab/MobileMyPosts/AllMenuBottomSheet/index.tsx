@@ -1,3 +1,4 @@
+
 import { overlay } from 'overlay-kit';
 
 import ConfirmModal from '@common/Modal/ConfirmModal';
@@ -39,11 +40,9 @@ const AllMenuBottomSheet = ({
       <ConfirmModal
         isMobile
         isOpen={isOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            close(false);
-            unmount();
-          }
+        onClose={() => {
+          close(false);
+          unmount();
         }}
         confirmTitle={`모집 완료를 누르면\n다시 모집 상태를 바꿀 수 없어요`}
         cancelText="닫기"
@@ -72,11 +71,9 @@ const AllMenuBottomSheet = ({
       <ConfirmModal
         isMobile
         isOpen={isOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            close(false);
-            unmount();
-          }
+        onClose={() => {
+          close(false);
+          unmount();
         }}
         confirmTitle="정말 삭제하시겠어요?"
         descriptionText="공고를 삭제하면 다시 되돌릴 수 없어요"

@@ -79,11 +79,9 @@ const MyPostsTable = ({
     const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
       <ConfirmModal
         isOpen={isOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            close(false);
-            unmount();
-          }
+        onClose={() => {
+          close(false);
+          unmount();
         }}
         confirmTitle={`모집 완료를 누르면 \n 다시 모집 상태를 바꿀 수 없어요`}
         cancelText="닫기"

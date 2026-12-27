@@ -43,11 +43,9 @@ const PostActionsPopover = ({ experimentPostId }: PostActionsPopoverProps) => {
     const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
       <ConfirmModal
         isOpen={isOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            close(false);
-            unmount();
-          }
+        onClose={() => {
+          close(false);
+          unmount();
         }}
         confirmTitle="정말 삭제하시겠어요?"
         descriptionText="공고를 삭제하면 다시 되돌릴 수 없어요"
@@ -77,28 +75,26 @@ const PostActionsPopover = ({ experimentPostId }: PostActionsPopoverProps) => {
   };
 
   return (
-    <>
-      <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-        <PopoverTrigger asChild>
-          <button aria-label="수정 / 삭제 팝오버 열기" className={postsActionsPopoverContainer}>
-            <Icon role="button" icon="MenuDots" width={12} height={12} cursor="pointer" />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          className={postsActionsPopoverContent}
-          side="bottom"
-          align="center"
-          sideOffset={12}
-        >
-          <button className={postsActionsPopoverButton} onClick={handleEdit}>
-            수정하기
-          </button>
-          <button className={postsActionsPopoverButton} onClick={handleDelete}>
-            삭제하기
-          </button>
-        </PopoverContent>
-      </Popover>
-    </>
+    <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+      <PopoverTrigger asChild>
+        <button aria-label="수정 / 삭제 팝오버 열기" className={postsActionsPopoverContainer}>
+          <Icon role="button" icon="MenuDots" width={12} height={12} cursor="pointer" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        className={postsActionsPopoverContent}
+        side="bottom"
+        align="center"
+        sideOffset={12}
+      >
+        <button className={postsActionsPopoverButton} onClick={handleEdit}>
+          수정하기
+        </button>
+        <button className={postsActionsPopoverButton} onClick={handleDelete}>
+          삭제하기
+        </button>
+      </PopoverContent>
+    </Popover>
   );
 };
 

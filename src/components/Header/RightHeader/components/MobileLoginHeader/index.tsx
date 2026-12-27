@@ -51,18 +51,16 @@ const MobileLoginHeader = ({ isResearcher }: MobileLoginHeaderProps) => {
   };
 
   return (
-    <>
-      <div className={mobileRightHeader}>
-        {isResearcher && (
-          <button onClick={() => handleSelectMenu('upload')}>
-            <Icon icon="Pen" width={24} height={24} cursor="pointer" />
-          </button>
-        )}
-        <button onClick={handleOpenMypageBottomSheet}>
-          <Icon icon="Profile" width={24} height={24} cursor="pointer" />
+    <div className={mobileRightHeader}>
+      {isResearcher && (
+        <button onClick={() => handleSelectMenu('upload')}>
+          <Icon icon="Pen" width={24} height={24} cursor="pointer" />
         </button>
-      </div>
-    </>
+      )}
+      <button onClick={handleOpenMypageBottomSheet}>
+        <Icon icon="Profile" width={24} height={24} cursor="pointer" />
+      </button>
+    </div>
   );
 };
 
