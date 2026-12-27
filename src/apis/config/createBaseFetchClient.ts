@@ -12,7 +12,7 @@ const SERVER_STATUS_CODE = 500;
 export interface RequestProps {
   method?: 'GET' | 'POST' | 'DELETE' | 'PATCH' | 'PUT';
   body?: Record<string, any>;
-  headers?: HeadersInit;
+  headers?: Record<string, string>;
   next?: { revalidate?: number; tags?: string[] };
   isRetry?: boolean;
   requireAuth?: boolean;
@@ -41,8 +41,13 @@ export const createBaseFetchClient = (options: BaseFetchClientOptions = {}) => {
         const onRequestConfig = this.onRequestCallback?.(config);
 
         // NOTE: config 커스텀 설정 적용 (onRequest 기반으로 config 설정 덮어쓰기)
-        const parsedConfig = { ...(onRequestConfig && { ...onRequestConfig }), ...config };
-        const { method, body, next, headers = {}, requireAuth = true } = parsedConfig;
+        // headers 는 통째로 덮어쓰지 않고 병합해 onRequest 가 넣은 Authorization 이 유지되도록 한다.
+        const parsedConfig = {
+          ...onRequestConfig,
+          ...config,
+          headers: { ...onRequestConfig?.headers, ...config.headers },
+        };
+        const { method, body, next, headers, requireAuth = true } = parsedConfig;
 
         // NOTE: 불필요한 preflight 요청 방지를 위한 Authorization 헤더 제거
         if (!requireAuth && 'Authorization' in headers) {
