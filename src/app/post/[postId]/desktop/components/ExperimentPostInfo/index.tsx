@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { overlay } from 'overlay-kit';
+import { useEffect } from 'react';
 
 import Icon from '@components/Icon';
 import { useToast } from '@hooks/useToast';
@@ -28,7 +29,6 @@ interface ExperimentPostInfoProps {
 }
 
 const ExperimentPostInfo = ({ postDetailData }: ExperimentPostInfoProps) => {
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const toast = useToast();
 
   const router = useRouter();
@@ -36,8 +36,19 @@ const ExperimentPostInfo = ({ postDetailData }: ExperimentPostInfoProps) => {
   /* 공고 삭제 */
   const { mutate: deleteExperimentPostMutation } = useDeleteExperimentPostMutation();
 
-  const handleDeletePost = () => {
-    setIsDeleteModalOpen(false);
+  const handleDeletePost = async () => {
+    const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
+      <DeleteConfirmModal
+        isOpen={isOpen}
+        onClose={() => {
+          close(false);
+          unmount();
+        }}
+        onDelete={() => close(true)}
+      />
+    ));
+
+    if (!isConfirmed) return;
 
     deleteExperimentPostMutation(
       { postId: postDetailData.experimentPostId },
@@ -63,43 +74,34 @@ const ExperimentPostInfo = ({ postDetailData }: ExperimentPostInfoProps) => {
   }, []);
 
   return (
-    <>
-      <div className={postInfoLayout}>
-        <div className={postHeaderContainer}>
-          <h1 className={postTitle}>{postDetailData.title}</h1>
-          {postDetailData.isAuthor && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
-              <Link href={`/edit/${postDetailData.experimentPostId}`}>
-                <button className={buttonStyles}>수정</button>
-              </Link>
-              <div style={{ width: '0.1rem', height: '0.8rem', backgroundColor: colors.line03 }} />
-              <button className={buttonStyles} onClick={() => setIsDeleteModalOpen(true)}>
-                삭제
-              </button>
-            </div>
-          )}
+    <div className={postInfoLayout}>
+      <div className={postHeaderContainer}>
+        <h1 className={postTitle}>{postDetailData.title}</h1>
+        {postDetailData.isAuthor && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+            <Link href={`/edit/${postDetailData.experimentPostId}`}>
+              <button className={buttonStyles}>수정</button>
+            </Link>
+            <div style={{ width: '0.1rem', height: '0.8rem', backgroundColor: colors.line03 }} />
+            <button className={buttonStyles} onClick={handleDeletePost}>
+              삭제
+            </button>
+          </div>
+        )}
+      </div>
+      <div className={postSubInfo}>
+        <div>
+          <time dateTime={postDetailData.uploadDate}>
+            {formatDate(postDetailData.uploadDate)}
+          </time>
         </div>
-        <div className={postSubInfo}>
-          <div>
-            <time dateTime={postDetailData.uploadDate}>
-              {formatDate(postDetailData.uploadDate)}
-            </time>
-          </div>
-          <div>{postDetailData.isUploaderActive ? postDetailData.uploaderName : '탈퇴한 회원'}</div>
-          <div className={viewsContainer}>
-            <Icon icon="EyeTwo" width={16} height={16} color={colors.field06} />
-            {postDetailData.views}
-          </div>
+        <div>{postDetailData.isUploaderActive ? postDetailData.uploaderName : '탈퇴한 회원'}</div>
+        <div className={viewsContainer}>
+          <Icon icon="EyeTwo" width={16} height={16} color={colors.field06} />
+          {postDetailData.views}
         </div>
       </div>
-
-      {/* 삭제 confirm modal */}
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onOpenChange={setIsDeleteModalOpen}
-        onDelete={handleDeletePost}
-      />
-    </>
+    </div>
   );
 };
 

@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { overlay } from 'overlay-kit';
+import { useEffect } from 'react';
 
 
 import ConfirmModal from '@common/Modal/ConfirmModal';
@@ -33,8 +34,6 @@ const ExperimentPostMobileContainer = ({
   applyMethodData,
 }: ExperimentPostMobileContainerProps) => {
   const { open, close } = useOverlay();
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const router = useRouter();
   const toast = useToast();
@@ -42,8 +41,25 @@ const ExperimentPostMobileContainer = ({
   /* 공고 삭제 */
   const { mutate: deleteExperimentPostMutation } = useDeleteExperimentPostMutation();
 
-  const handleDeletePost = () => {
-    setIsDeleteModalOpen(false);
+  const handleDeletePost = async () => {
+    const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close: closeModal, unmount }) => (
+      <ConfirmModal
+        isOpen={isOpen}
+        onClose={() => {
+          closeModal(false);
+          unmount();
+        }}
+        confirmTitle="해당 공고를 삭제할까요?"
+        cancelText="닫기"
+        confirmText="삭제하기"
+        confirmButtonColor={colors.field09}
+        onConfirm={() => closeModal(true)}
+        isMobile
+        closeIcon={false}
+      />
+    ));
+
+    if (!isConfirmed) return;
 
     deleteExperimentPostMutation(
       { postId },
@@ -69,7 +85,15 @@ const ExperimentPostMobileContainer = ({
     if (shouldSkipModal) {
       router.push(`/edit/${postId}`);
     } else {
-      setIsEditModalOpen(true);
+      overlay.open(({ isOpen, unmount }) => (
+        <MobileNotReadyModal
+          menu="edit"
+          isOpen={isOpen}
+          onOpenChange={(isModalOpen) => {
+            if (!isModalOpen) unmount();
+          }}
+        />
+      ));
     }
   };
 
@@ -80,7 +104,7 @@ const ExperimentPostMobileContainer = ({
           postId={postId}
           onConfirm={close}
           onEditClick={handleEditPost}
-          onDeleteClick={() => setIsDeleteModalOpen(true)}
+          onDeleteClick={handleDeletePost}
         />
       ),
       {
@@ -96,34 +120,16 @@ const ExperimentPostMobileContainer = ({
   }, []);
 
   return (
-    <>
-      <div>
-        <ExperimentPostMobileHeader
-          onOpenMenuBottomSheet={handleOpenMenuBottomSheet}
-          postDetailData={postDetailData}
-        />
-        <ExperimentPostMobileContentWrapper
-          postDetailData={postDetailData}
-          applyMethodData={applyMethodData}
-        />
-      </div>
-
-      {/* 공고 수정 모바일 화면 준비중 모달 */}
-      <MobileNotReadyModal menu="edit" isOpen={isEditModalOpen} onOpenChange={setIsEditModalOpen} />
-
-      {/* 삭제 확인 모달 */}
-      <ConfirmModal
-        isOpen={isDeleteModalOpen}
-        onOpenChange={setIsDeleteModalOpen}
-        confirmTitle="해당 공고를 삭제할까요?"
-        cancelText="닫기"
-        confirmText="삭제하기"
-        confirmButtonColor={colors.field09}
-        onConfirm={handleDeletePost}
-        isMobile
-        closeIcon={false}
+    <div>
+      <ExperimentPostMobileHeader
+        onOpenMenuBottomSheet={handleOpenMenuBottomSheet}
+        postDetailData={postDetailData}
       />
-    </>
+      <ExperimentPostMobileContentWrapper
+        postDetailData={postDetailData}
+        applyMethodData={applyMethodData}
+      />
+    </div>
   );
 };
 

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { overlay } from 'overlay-kit';
+import { useRef } from 'react';
 
 
 import IntersectionObserverScroll from '@common/IntersectionObserverScroll';
@@ -36,8 +37,6 @@ const MobileMyPosts = () => {
   const toast = useToast();
 
   const observerRef = useRef<HTMLDivElement>(null);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [editPostId, setEditPostId] = useState('');
 
   const posts = data?.pages.flatMap((page) => page.content) ?? [];
 
@@ -49,15 +48,23 @@ const MobileMyPosts = () => {
     if (shouldSkipModal) {
       router.push(`/edit/${postId}`);
     } else {
-      setEditPostId(postId);
-      setIsEditModalOpen(true);
+      overlay.open(({ isOpen, unmount }) => (
+        <MobileNotReadyModal
+          menu="edit"
+          isOpen={isOpen}
+          onOpenChange={(isModalOpen) => {
+            if (!isModalOpen) unmount();
+          }}
+          editPostId={postId}
+        />
+      ));
     }
   };
 
   const handleClickMenu = (postId: string) => {
     open(() => (
       <AllMenuBottomSheet
-        onClose={close}
+        onClose={closeBottomSheet}
         postId={postId}
         handleClickEditPost={handleClickEditPost}
         onRecruitComplete={{
@@ -115,16 +122,6 @@ const MobileMyPosts = () => {
           ))}
         </ul>
       </IntersectionObserverScroll>
-
-      {/* 공고 수정 모바일 준비중 모달 */}
-      {isEditModalOpen && (
-        <MobileNotReadyModal
-          menu="edit"
-          isOpen={isEditModalOpen}
-          onOpenChange={setIsEditModalOpen}
-          editPostId={editPostId}
-        />
-      )}
     </>
   );
 };

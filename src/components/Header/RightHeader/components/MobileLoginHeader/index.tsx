@@ -1,8 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-
+import { overlay } from 'overlay-kit';
 
 import Icon from '@components/Icon';
 import MobileNotReadyModal from '@components/MobileNotReadyModal';
@@ -23,9 +22,6 @@ interface MobileLoginHeaderProps {
 }
 
 const MobileLoginHeader = ({ isResearcher }: MobileLoginHeaderProps) => {
-  const [selectedMenu, setSelectedMenu] = useState<Exclude<NotReadyMenu, 'edit'>>('upload');
-  const [isNotReadyModalOpen, setIsNotReadyModalOpen] = useState(false);
-
   const router = useRouter();
   const { open, close } = useOverlay();
 
@@ -38,8 +34,15 @@ const MobileLoginHeader = ({ isResearcher }: MobileLoginHeaderProps) => {
       router.push(routeMap[menu]);
     } else {
       // 아니면 모달 띄우기
-      setSelectedMenu(menu);
-      setIsNotReadyModalOpen(true);
+      overlay.open(({ isOpen, unmount }) => (
+        <MobileNotReadyModal
+          menu={menu}
+          isOpen={isOpen}
+          onOpenChange={(isModalOpen) => {
+            if (!isModalOpen) unmount();
+          }}
+        />
+      ));
     }
   };
 
@@ -48,25 +51,16 @@ const MobileLoginHeader = ({ isResearcher }: MobileLoginHeaderProps) => {
   };
 
   return (
-    <>
-      <div className={mobileRightHeader}>
-        {isResearcher && (
-          <button onClick={() => handleSelectMenu('upload')}>
-            <Icon icon="Pen" width={24} height={24} cursor="pointer" />
-          </button>
-        )}
-        <button onClick={handleOpenMypageBottomSheet}>
-          <Icon icon="Profile" width={24} height={24} cursor="pointer" />
+    <div className={mobileRightHeader}>
+      {isResearcher && (
+        <button onClick={() => handleSelectMenu('upload')}>
+          <Icon icon="Pen" width={24} height={24} cursor="pointer" />
         </button>
-      </div>
-
-      {/* 업로드 모달 */}
-      <MobileNotReadyModal
-        menu={selectedMenu}
-        isOpen={isNotReadyModalOpen}
-        onOpenChange={setIsNotReadyModalOpen}
-      />
-    </>
+      )}
+      <button onClick={handleOpenMypageBottomSheet}>
+        <Icon icon="Profile" width={24} height={24} cursor="pointer" />
+      </button>
+    </div>
   );
 };
 

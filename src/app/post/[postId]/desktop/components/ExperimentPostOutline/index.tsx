@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+
+import { overlay } from 'overlay-kit';
 
 import { GENDER } from '@constants/user';
 import { trackEvent } from '@lib/mixpanelClient';
@@ -34,7 +35,6 @@ interface ExperimentPostOutlineProps {
 
 const ExperimentPostOutline = ({ postDetailData, applyMethodData }: ExperimentPostOutlineProps) => {
   const { address, recruitStatus, summary, targetGroup } = postDetailData;
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   if (!applyMethodData) return null;
 
@@ -128,7 +128,15 @@ const ExperimentPostOutline = ({ postDetailData, applyMethodData }: ExperimentPo
                 action: 'Click ApplyMethod Modal',
                 device: 'desktop',
               });
-              setIsModalOpen(true);
+              overlay.open(({ isOpen, unmount }) => (
+                <ParticipationGuideModal
+                  isOpen={isOpen}
+                  onOpenChange={(open) => {
+                    if (!open) unmount();
+                  }}
+                  applyMethodData={applyMethodData}
+                />
+              ));
             }}
           >
             참여하기
@@ -139,12 +147,6 @@ const ExperimentPostOutline = ({ postDetailData, applyMethodData }: ExperimentPo
           </button>
         )}
       </div>
-
-      <ParticipationGuideModal
-        isOpen={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        applyMethodData={applyMethodData}
-      />
     </div>
   );
 };

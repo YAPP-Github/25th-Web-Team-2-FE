@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { overlay } from 'overlay-kit';
+import { useEffect, useRef } from 'react';
 
 
 import { ParticipantResponse } from '@apis/login';
@@ -46,19 +47,9 @@ const ExperimentPostCardListContainer = ({
   const { isResearcher } = useUserInfo();
   const router = useRouter();
 
-  const [showPromotionPopup, setShowPromotionPopup] = useState(false);
   const observerRef = useRef<HTMLDivElement>(null);
 
   const hasPost = postListData && postListData.pages[0].content.length > 0;
-
-  const handleConfirmPromotionPopup = () => {
-    setShowPromotionPopup(false);
-    router.push(PATH.upload);
-  };
-
-  const handleClosePromotionPopup = () => {
-    setShowPromotionPopup(false);
-  };
 
   useEffect(() => {
     if (
@@ -67,12 +58,27 @@ const ExperimentPostCardListContainer = ({
       localStorageManager.get(STORAGE_KEYS.isPromotionPopupViewed) === null
     ) {
       localStorageManager.set(STORAGE_KEYS.isPromotionPopupViewed, true);
-      setShowPromotionPopup(true);
+      overlay.open(({ isOpen, unmount }) => (
+        <PromotionModal
+          open={isOpen}
+          onOpenChange={(open) => {
+            if (!open) unmount();
+          }}
+          onConfirm={() => {
+            unmount();
+            router.push(PATH.upload);
+          }}
+          onClose={unmount}
+          images={PROMOTION_IMAGES}
+          title="공고 등록 가이드"
+          buttonText="빠르게 공고 등록하러 가기"
+        />
+      ));
       trackEvent('AI Extract Keywords Modal', {
         action: 'View',
       });
     }
-  }, [isResearcher]);
+  }, [isResearcher, router]);
 
   return (
     <>
@@ -92,15 +98,6 @@ const ExperimentPostCardListContainer = ({
           </div>
         </ExperimentPostContainerLayout>
       </IntersectionObserverScroll>
-      <PromotionModal
-        open={showPromotionPopup}
-        onOpenChange={setShowPromotionPopup}
-        onConfirm={handleConfirmPromotionPopup}
-        onClose={handleClosePromotionPopup}
-        images={PROMOTION_IMAGES}
-        title="공고 등록 가이드"
-        buttonText="빠르게 공고 등록하러 가기"
-      />
     </>
   );
 };

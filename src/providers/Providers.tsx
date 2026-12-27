@@ -9,6 +9,7 @@ import MSWProvider from '@/providers/MSWProvider';
 import { setUserProperties, trackEvent } from '@lib/mixpanelClient';
 
 import CustomQueryClientProvider from './CustomQueryClientProvider';
+import ModalOverlayProvider from './ModalOverlayProvider';
 import { OverlayProvider } from './OverlayProvider';
 import ToastProvider from './ToastProvider';
 
@@ -47,7 +48,9 @@ export default function Providers({
       <MSWProvider>
         <CustomQueryClientProvider>
           <ToastProvider>
-            <OverlayProvider>{children}</OverlayProvider>
+            <OverlayProvider>
+              <ModalOverlayProvider>{children}</ModalOverlayProvider>
+            </OverlayProvider>
           </ToastProvider>
         </CustomQueryClientProvider>
       </MSWProvider>

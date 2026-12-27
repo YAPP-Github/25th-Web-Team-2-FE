@@ -4,7 +4,6 @@ import { ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 
-import ConfirmModal from '@common/Modal/ConfirmModal';
 import useLeaveConfirmModal from '@hooks/useLeaveConfirmModal';
 import TitleSection from '@join/mobile/components/TitleSection';
 import { colors } from '@styles/colors';
@@ -20,8 +19,11 @@ interface EditFormLayoutProps {
 
 const EditFormLayout = ({ title, description, children, emailBadge }: EditFormLayoutProps) => {
   const form = useFormContext();
-  const { isLeaveConfirmModalOpen, handleCancelLeave, handleConfirmLeave } = useLeaveConfirmModal({
+  useLeaveConfirmModal({
     isUserInputDirty: form.formState.isDirty,
+    goHome: false,
+    isMobile: true,
+    confirmButtonColor: colors.primaryMint,
   });
 
   return (
@@ -29,22 +31,6 @@ const EditFormLayout = ({ title, description, children, emailBadge }: EditFormLa
       <TitleSection title={title} description={description} emailBadge={emailBadge} />
       <>{children}</>
 
-      {/* 내 정보 수정 중 이탈 시 */}
-      <ConfirmModal
-        isMobile
-        isOpen={isLeaveConfirmModalOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            handleCancelLeave();
-          }
-        }}
-        confirmTitle="페이지에서 나가시겠어요?"
-        descriptionText="입력한 내용은 따로 저장되지 않아요"
-        cancelText="취소"
-        confirmText="나가기"
-        confirmButtonColor={colors.primaryMint}
-        onConfirm={() => handleConfirmLeave({ goHome: false })}
-      />
     </main>
   );
 };

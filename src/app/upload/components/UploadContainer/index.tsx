@@ -4,14 +4,11 @@ import React, { useMemo, useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 
 import Button from '@common/Button';
-import AlertModal from '@common/Modal/AlertModal';
-import ConfirmModal from '@common/Modal/ConfirmModal';
 import { STEP, UPLOAD_STEP_LIST } from '@constants/steps';
 import useLeaveConfirmModal from '@hooks/useLeaveConfirmModal';
 import FunnelStepGuard from '@join/components/FunnelStepGuard';
 import useFunnel from '@join/hooks/useFunnel';
 import { UploadExperimentPostSchemaType } from '@schema/upload/uploadExperimentPostSchema';
-import { colors } from '@styles/colors';
 
 import {
   buttonContainer,
@@ -31,15 +28,8 @@ const AUTO_INPUT_FIELDS: (keyof UploadExperimentPostSchemaType)[] = ['leadResear
 const UploadContainer = () => {
   const [images, setImages] = useState<(File | string)[]>([]);
 
-  const [openAlertModal, setOpenAlertModal] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>('');
-
   const { form, handleSubmit, extractKeywordsFromContent, isExtracting } =
-    useManageExperimentPostForm({
-      setOpenAlertModal,
-      images,
-      setErrorMessage,
-    });
+    useManageExperimentPostForm({ images });
 
   // 자동 입력 필드 제외 isDirty 체크
   const isUserInputDirty = useMemo(() => {
@@ -48,9 +38,7 @@ const UploadContainer = () => {
     );
   }, [form.formState.dirtyFields]);
 
-  const { isLeaveConfirmModalOpen, handleCancelLeave, handleConfirmLeave } = useLeaveConfirmModal({
-    isUserInputDirty,
-  });
+  useLeaveConfirmModal({ isUserInputDirty, goHome: false });
 
   const { Funnel, currentStepIdx, Step, step, FunnelProvider, goToNext, goToPrev, isSubmitStep } =
     useFunnel(UPLOAD_STEP_LIST);
@@ -124,33 +112,6 @@ const UploadContainer = () => {
             </div>
           </FunnelStepGuard>
         </FunnelProvider>
-
-        {/* 공고 등록 실패 시 alert Modal */}
-        <AlertModal
-          title="공고 등록에 실패했어요"
-          description={errorMessage ?? '시간을 두고 다시 시도해 주세요'}
-          open={openAlertModal}
-          onOpenChange={setOpenAlertModal}
-          handleCloseModal={() => {
-            setOpenAlertModal(false);
-          }}
-        />
-
-        {/* 공고 등록 중 이탈 시 confirmModal */}
-        <ConfirmModal
-          isOpen={isLeaveConfirmModalOpen}
-          onOpenChange={(open) => {
-            if (!open) {
-              handleCancelLeave();
-            }
-          }}
-          confirmTitle="페이지에서 나가시겠어요?"
-          descriptionText="입력한 내용은 따로 저장되지 않아요"
-          cancelText="취소"
-          confirmText="나가기"
-          confirmButtonColor={colors.field09}
-          onConfirm={() => handleConfirmLeave({ goHome: false })}
-        />
       </FormProvider>
     </section>
   );

@@ -1,5 +1,5 @@
-import { useState } from 'react';
 
+import { overlay } from 'overlay-kit';
 
 import ConfirmModal from '@common/Modal/ConfirmModal';
 import Toggle from '@common/Toggle';
@@ -31,14 +31,28 @@ const AllMenuBottomSheet = ({
   const { mutate: deletePost } = useDeleteExperimentPostMutation();
   const { data } = useMyPostsInfiniteQuery();
 
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [isRecruitCompleteModalOpen, setIsRecruitCompleteModalOpen] = useState(false);
-
   const posts = data?.pages?.flatMap((page) => page.content) ?? [];
   const currentRecruitStatus =
     posts.find((post) => post.experimentPostId === postId)?.recruitStatus ?? false;
 
-  const handleRecruitComplete = () => {
+  const handleRecruitComplete = async () => {
+    const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
+      <ConfirmModal
+        isMobile
+        isOpen={isOpen}
+        onClose={() => {
+          close(false);
+          unmount();
+        }}
+        confirmTitle={`모집 완료를 누르면\n다시 모집 상태를 바꿀 수 없어요`}
+        cancelText="닫기"
+        confirmText="변경하기"
+        onConfirm={() => close(true)}
+      />
+    ));
+
+    if (!isConfirmed) return;
+
     updateRecruitStatus(
       { postId, params: { count: PAGE_SIZE, order: 'DESC' } },
       {
@@ -52,13 +66,32 @@ const AllMenuBottomSheet = ({
     );
   };
 
-  const handleDeletePost = () => {
+  const handleDeletePost = async () => {
+    const isConfirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
+      <ConfirmModal
+        isMobile
+        isOpen={isOpen}
+        onClose={() => {
+          close(false);
+          unmount();
+        }}
+        confirmTitle="정말 삭제하시겠어요?"
+        descriptionText="공고를 삭제하면 다시 되돌릴 수 없어요"
+        descriptionTextColor={colors.text03}
+        cancelText="닫기"
+        confirmText="삭제하기"
+        confirmButtonColor={colors.field09}
+        onConfirm={() => close(true)}
+      />
+    ));
+
+    if (!isConfirmed) return;
+
     deletePost(
       { postId },
       {
         onSuccess: () => {
           onDelete?.onSuccess?.();
-          setIsDeleteModalOpen(false);
           onClose();
         },
         onError: () => {
@@ -68,55 +101,24 @@ const AllMenuBottomSheet = ({
     );
   };
 
-  const handleClickDeletePost = () => {
-    setIsDeleteModalOpen(true);
-  };
-
   return (
-    <>
-      <section className={listBottomSheetLayout}>
-        <div className={listItem}>
-          <span>모집 중</span>
-          <Toggle
-            value={currentRecruitStatus}
-            onChange={() => setIsRecruitCompleteModalOpen(true)}
-            disabled={!currentRecruitStatus}
-          />
-        </div>
-        <button className={listItem} onClick={() => handleClickEditPost(postId)}>
-          글 수정하기
-        </button>
-        <span className={divider} />
-        <button className={`${listItem} ${deleteButton}`} onClick={handleClickDeletePost}>
-          삭제하기
-        </button>
-      </section>
-
-      {/* 삭제 확인 모달 */}
-      <ConfirmModal
-        isMobile
-        isOpen={isDeleteModalOpen}
-        onOpenChange={setIsDeleteModalOpen}
-        confirmTitle="정말 삭제하시겠어요?"
-        descriptionText="공고를 삭제하면 다시 되돌릴 수 없어요"
-        descriptionTextColor={colors.text03}
-        cancelText="닫기"
-        confirmText="삭제하기"
-        confirmButtonColor={colors.field09}
-        onConfirm={handleDeletePost}
-      />
-
-      {/* 모집 완료 처리 확인 모달 */}
-      <ConfirmModal
-        isMobile
-        isOpen={isRecruitCompleteModalOpen}
-        onOpenChange={setIsRecruitCompleteModalOpen}
-        confirmTitle={`모집 완료를 누르면\n다시 모집 상태를 바꿀 수 없어요`}
-        cancelText="닫기"
-        confirmText="변경하기"
-        onConfirm={handleRecruitComplete}
-      />
-    </>
+    <section className={listBottomSheetLayout}>
+      <div className={listItem}>
+        <span>모집 중</span>
+        <Toggle
+          value={currentRecruitStatus}
+          onChange={handleRecruitComplete}
+          disabled={!currentRecruitStatus}
+        />
+      </div>
+      <button className={listItem} onClick={() => handleClickEditPost(postId)}>
+        글 수정하기
+      </button>
+      <span className={divider} />
+      <button className={`${listItem} ${deleteButton}`} onClick={handleDeletePost}>
+        삭제하기
+      </button>
+    </section>
   );
 };
 
