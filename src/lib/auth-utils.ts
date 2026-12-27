@@ -4,6 +4,7 @@ import { signIn, signOut } from 'next-auth/react';
 
 import { LoginProvider, Role } from '@/types/user';
 
+import { localStorageManager, STORAGE_KEYS } from './localStorageManager';
 import { getAbsoluteExpiresAt, isSessionExpired, SESSION_MAX_AGE_SEC } from './sessionExpiry';
 
 interface LoginWithCredentialsParams {
@@ -52,6 +53,13 @@ export const joinWithCredentials = async ({
 // 로그아웃 처리 함수
 export const logout = async () => {
   await signOut({ callbackUrl: '/' });
+};
+
+// 세션 만료로 인한 로그아웃 처리 함수
+// 로그인 화면으로 이동하며, 이동 후 안내 토스트를 띄울 수 있도록 표시를 남긴다. (LoginError 에서 사용)
+export const logoutBySessionExpired = async () => {
+  localStorageManager.set(STORAGE_KEYS.sessionExpiredNotice, true);
+  await signOut({ callbackUrl: '/login' });
 };
 
 export const isUnauthorizedUser = (session?: Session | null) => {

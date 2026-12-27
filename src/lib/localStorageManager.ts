@@ -3,11 +3,13 @@ import { LoginProvider, Role } from '@/types/user';
 export const STORAGE_KEYS = {
   isPromotionPopupViewed: 'IS_PROMOTION_POPUP_VIEWED',
   lastLogin: 'LAST_LOGIN',
+  sessionExpiredNotice: 'SESSION_EXPIRED_NOTICE',
 } as const;
 
 type StorageSchema = {
   [STORAGE_KEYS.isPromotionPopupViewed]: boolean;
   [STORAGE_KEYS.lastLogin]: { role: Role; provider: LoginProvider };
+  [STORAGE_KEYS.sessionExpiredNotice]: boolean;
 };
 
 type StorageKey = keyof StorageSchema;
